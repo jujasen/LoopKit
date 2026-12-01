@@ -232,6 +232,18 @@ public struct RemoteTherapySettingsChange: Equatable {
     public let glucoseBasedPartialApplication: Bool?
     public let integralRetrospectiveCorrection: Bool?
 
+    /// The host's set of clock-following settings the change is for, when it keeps more than one
+    /// (Loop: "kindergarten" or "home"); nil for the settings in use. Only carb ratio, insulin
+    /// sensitivity and basal rate can go to a set; the host rejects anything else with one.
+    public var daySet: String? = nil
+
+    /// Whether the change has nothing but the schedules a set keeps.
+    public var changesOnlySetSchedules: Bool {
+        correctionRangeItems == nil && preMealTargetRange == nil && workoutTargetRange == nil && suspendThreshold == nil
+            && maximumBasalRatePerHour == nil && maximumBolus == nil && insulinModel == nil && dosingStrategy == nil
+            && closedLoop == nil && overridePresets == nil && glucoseBasedPartialApplication == nil && integralRetrospectiveCorrection == nil
+    }
+
     /// The most items Loop's own schedule editors allow: one every 30 minutes.
     public static let maximumItemCount = 48
 
@@ -351,6 +363,8 @@ public enum RemoteTherapySettingsError: LocalizedError, Equatable {
     case unknownInsulinModel(String)
     case unknownDosingStrategy(String)
     case incompleteOverrideTargetRange(String)
+    case unknownDaySet(String)
+    case notForDaySet
 
     public var errorDescription: String? {
         switch self {
@@ -368,6 +382,10 @@ public enum RemoteTherapySettingsError: LocalizedError, Equatable {
             return String(format: LocalizedString("Unknown dosing strategy: %1$@", comment: "Remote therapy settings error: unknown dosing strategy (1: the name sent)."), name)
         case .incompleteOverrideTargetRange(let name):
             return String(format: LocalizedString("Override preset %1$@ needs both a low and a high target", comment: "Remote therapy settings error: an override preset has only one target bound (1: preset name)."), name)
+        case .unknownDaySet(let name):
+            return String(format: LocalizedString("Unknown set of settings: %1$@", comment: "Remote therapy settings error: the set the change is for is not one the host keeps (1: the name sent)."), name)
+        case .notForDaySet:
+            return LocalizedString("Only carb ratio, insulin sensitivity and basal rate can be changed in a set", comment: "Remote therapy settings error: a change for a set has other settings in it.")
         }
     }
 }
