@@ -29,6 +29,28 @@ public protocol RemoteActionDelegate: AnyObject {
     func deliverRemoteMealBolus(_ mealBolus: RemoteMealBolus) async throws -> RemoteMealBolusOutcome
     func applyRemoteTherapySettings(_ change: RemoteTherapySettingsChange) async throws
     func editRemoteCarbs(_ edit: RemoteCarbEdit) async throws
+    /// Logs insulin that was given outside the pump (by pen or syringe), so the host counts it as
+    /// insulin on board. Nothing is given.
+    ///
+    /// - Parameters:
+    ///   - amountInUnits: What was given.
+    ///   - givenAt: When it was given; nil for now.
+    func logRemotePenDose(amountInUnits: Double, givenAt: Date?) async throws
+}
+
+/// The host cannot log insulin given outside the pump.
+public struct RemotePenDoseNotSupported: LocalizedError {
+    public init() {}
+
+    public var errorDescription: String? {
+        LocalizedString("This app cannot log insulin given by pen.", comment: "Remote pen dose error: the host does not support it")
+    }
+}
+
+public extension RemoteActionDelegate {
+    func logRemotePenDose(amountInUnits: Double, givenAt: Date?) async throws {
+        throw RemotePenDoseNotSupported()
+    }
 }
 
 /// A meal and its bolus, sent together from a caregiver's phone.

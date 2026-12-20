@@ -43,6 +43,12 @@ public struct LocalAuthentication {
     /// directly. Settings keep `deviceOwnerCheck`, where biometry is a
     /// convenience rather than an obstacle.
     public static let devicePasscodeCheck: AuthenticationChallenge = { authenticationChallengeDescription, completion in
+        #if targetEnvironment(simulator)
+        // The simulator cannot ask for the passcode alone ("not supported on iOS Simulator"),
+        // so a dose could never be confirmed there. Only for testing; a phone always asks for the code.
+        deviceOwnerCheck(authenticationChallengeDescription, completion)
+        return
+        #endif
         let context = LAContext()
         var error: NSError?
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {

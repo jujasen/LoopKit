@@ -12806,6 +12806,18 @@
         }
       }
     },
+    "This app cannot log insulin given by pen." : {
+      "comment" : "Remote pen dose error: the host does not support it",
+      "extractionState" : "manual",
+      "localizations" : {
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne appen kan ikke logge insulin gitt med penn."
+          }
+        }
+      }
+    },
     "U" : {
       "comment" : "The short unit display string for international units of insulin",
       "localizations" : {
